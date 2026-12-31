@@ -101,7 +101,7 @@ public class DBCTps extends JavaPlugin {
         String shown = Boosts.number(mult);
         if (shown.indexOf('.') < 0) shown += ".0"; // 1 -> 1.0
         p.sendMessage(color(text)
-                .replace("%number%", String.valueOf(amount))
+                .replace("%number%", String.valueOf(amount).replaceAll("(\\d)(?=(\\d{3})+$)", "$1.")) // 2000 -> 2.000
                 .replace("%multiplicador%", shown));
     }
 
