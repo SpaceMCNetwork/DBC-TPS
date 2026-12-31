@@ -98,9 +98,11 @@ public class DBCTps extends JavaPlugin {
     private void notifyGain(Player p, int amount, double mult) {
         String text = getConfig().getString("tp-message", "&aHas conseguido %number% TPS. (x%multiplicador%)");
         if (text.length() == 0) return; // vacio = sin mensaje
+        String shown = Boosts.number(mult);
+        if (shown.indexOf('.') < 0) shown += ".0"; // 1 -> 1.0
         p.sendMessage(color(text)
                 .replace("%number%", String.valueOf(amount))
-                .replace("%multiplicador%", Boosts.number(mult)));
+                .replace("%multiplicador%", shown));
     }
 
     private void give(CommandSender s, String name, String amountText) {
