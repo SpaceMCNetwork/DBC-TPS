@@ -24,7 +24,7 @@ jobs:
           mkdir -p build/classes
           mkdir -p build/stubsrc/org/bukkit
           cat > build/stubsrc/org/bukkit/Bukkit.java <<'JAVA'
-          package org.bukkit; public class Bukkit { public static org.bukkit.entity.Player getPlayerExact(String n){return null;} public static int broadcastMessage(String s){return 0;} public static org.bukkit.scheduler.BukkitScheduler getScheduler(){return null;} }
+          package org.bukkit; public class Bukkit { public static org.bukkit.entity.Player getPlayerExact(String n){return null;} public static int broadcastMessage(String s){return 0;} public static org.bukkit.scheduler.BukkitScheduler getScheduler(){return null;} public static org.bukkit.plugin.PluginManager getPluginManager(){return null;} }
           JAVA
           mkdir -p build/stubsrc/org/bukkit
           cat > build/stubsrc/org/bukkit/World.java <<'JAVA'
@@ -69,6 +69,14 @@ jobs:
           mkdir -p build/stubsrc/org/bukkit/configuration/file
           cat > build/stubsrc/org/bukkit/configuration/file/YamlConfiguration.java <<'JAVA'
           package org.bukkit.configuration.file; public class YamlConfiguration extends FileConfiguration { public static YamlConfiguration loadConfiguration(java.io.File f){return null;} }
+          JAVA
+          mkdir -p build/stubsrc/org/bukkit/plugin
+          cat > build/stubsrc/org/bukkit/plugin/PluginManager.java <<'JAVA'
+          package org.bukkit.plugin; public interface PluginManager { Plugin getPlugin(String n); }
+          JAVA
+          mkdir -p build/stubsrc/me/clip/placeholderapi/expansion
+          cat > build/stubsrc/me/clip/placeholderapi/expansion/PlaceholderExpansion.java <<'JAVA'
+          package me.clip.placeholderapi.expansion; public abstract class PlaceholderExpansion { public abstract String getIdentifier(); public abstract String getAuthor(); public abstract String getVersion(); public boolean persist(){return false;} public boolean register(){return false;} public String onPlaceholderRequest(org.bukkit.entity.Player p, String s){return null;} }
           JAVA
           mkdir -p build/stubs
           javac -Xlint:-options --release 7 -encoding utf-8 -d build/stubs $(find build/stubsrc -name '*.java')
