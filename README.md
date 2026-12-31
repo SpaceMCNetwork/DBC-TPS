@@ -10,8 +10,8 @@ Multiplicadores temporales de TP para Dragon Block C en servidores híbridos 1.7
 | `/dbctps global <mult> <tiempo>` | Activa o pone en cola un boost global |
 | `/dbctps personal <jugador> <mult> <tiempo>` | Da un boost personal |
 | `/dbctps stop` | Termina el global activo |
-| `/dbctps limpiarcola` | Vacía la cola de globales |
-| `/dbctps quitar <jugador>` | Quita los boosts personales |
+| `/dbctps clearqueue` | Vacía la cola de globales |
+| `/dbctps clear <jugador>` | Quita los boosts personales |
 
 Todo excepto `info` propio requiere `dbctps.admin` (OP). Tiempo: `30s`, `10m`, `2h`, `1d`, `1h30m`.
 
