@@ -1,1 +1,3 @@
 bossbar: "&6&lX%multiplier% TPS BOOST GLOBAL &7| &fTiempo restante&7: &e%time_remaining%"
+# %number% = TPS recibidos, %multiplicador% = multiplicador. Vacio ("") lo desactiva
+tp-message: "&aHas conseguido %number% TPS. (x%multiplicador%)"
