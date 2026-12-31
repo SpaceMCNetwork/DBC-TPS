@@ -1,0 +1,10 @@
+name: DBCTps
+version: 1.0
+main: me.dbctps.DBCTps
+commands:
+  dbctps:
+    description: Multiplicadores de TP de Dragon Block C
+    usage: /dbctps
+permissions:
+  dbctps.admin:
+    default: op
