@@ -23,6 +23,14 @@ public class DBCTps extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         load();
+        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            try {
+                new DBCTpsExpansion(boosts).register();
+                getLogger().info("Placeholders %dbctps_...% registrados.");
+            } catch (Throwable t) {
+                getLogger().warning("No se pudieron registrar los placeholders: " + t);
+            }
+        }
         lastTime = System.currentTimeMillis();
         Bukkit.getScheduler().runTaskTimer(this, new Runnable() {
             public void run() { update(); }
@@ -78,11 +86,56 @@ public class DBCTps extends JavaPlugin {
                 }
             }
             lastTp.put(p, current);
+            if (previous != null && current > previous) notifyGain(p, current - previous, mult);
         } catch (Exception e) {
             if (!tpError) {
                 tpError = true;
                 e.printStackTrace();
             }
+        }
+    }
+
+    private void notifyGain(Player p, int amount, double mult) {
+        String text = getConfig().getString("tp-message", "&aHas conseguido %number% TPS. (x%multiplicador%)");
+        if (text.length() == 0) return; // vacio = sin mensaje
+        p.sendMessage(color(text)
+                .replace("%number%", String.valueOf(amount))
+                .replace("%multiplicador%", Boosts.number(mult)));
+    }
+
+    private void give(CommandSender s, String name, String amountText) {
+        Player target = Bukkit.getPlayerExact(name);
+        if (target == null) {
+            s.sendMessage("§cEse jugador no esta conectado.");
+            return;
+        }
+        int amount;
+        try {
+            amount = Integer.parseInt(amountText);
+        } catch (NumberFormatException e) {
+            amount = 0;
+        }
+        if (amount <= 0) {
+            s.sendMessage("§cLa cantidad debe ser un numero entero mayor que 0.");
+            return;
+        }
+        try {
+            applyBonus(target); // procesa lo pendiente y fija el TP actual
+            Object tag = TPAccess.tag(target);
+            if (tag == null) {
+                s.sendMessage("§cEse jugador no tiene datos de TP todavia.");
+                return;
+            }
+            int before = TPAccess.get(tag);
+            TPAccess.set(tag, (int) Math.min((long) before + amount, Integer.MAX_VALUE));
+            applyBonus(target); // aplica el multiplicador y envia el mensaje
+            int received = TPAccess.get(tag) - before;
+            s.sendMessage("§a" + target.getName() + " recibio " + received + " TPS.");
+            getLogger().info(s.getName() + " dio " + amount + " TPS a " + target.getName()
+                    + " (recibio " + received + ")");
+        } catch (Exception e) {
+            s.sendMessage("§cError al dar TPS. Revisa la consola.");
+            e.printStackTrace();
         }
     }
 
@@ -125,6 +178,8 @@ public class DBCTps extends JavaPlugin {
             info(s, a.length > 1 ? a[1] : s.getName(), a.length > 1);
         } else if (!s.hasPermission("dbctps.admin")) {
             s.sendMessage("§cNo tienes permiso.");
+        } else if (sub.equals("give") && a.length == 3) {
+            give(s, a[1], a[2]);
         } else if (sub.equals("global") && a.length == 3) {
             add(s, null, a[1], a[2]);
         } else if (sub.equals("personal") && a.length == 4) {
@@ -137,11 +192,11 @@ public class DBCTps extends JavaPlugin {
                 announce(boosts.globals.peek());
                 save();
             }
-        } else if (sub.equals("limpiarcola")) {
+        } else if (sub.equals("clearqueue")) {
             while (boosts.globals.size() > 1) boosts.globals.removeLast();
             save();
             s.sendMessage("§aCola vaciada. El boost activo sigue.");
-        } else if (sub.equals("quitar") && a.length == 2) {
+        } else if (sub.equals("clear") && a.length == 2) {
             for (Iterator<Boost> it = boosts.personals.iterator(); it.hasNext();) {
                 if (it.next().player.equalsIgnoreCase(a[1])) it.remove();
             }
@@ -149,9 +204,10 @@ public class DBCTps extends JavaPlugin {
             s.sendMessage("§aBoosts personales de " + a[1] + " eliminados.");
         } else {
             s.sendMessage("§e/dbctps info [jugador]");
+            s.sendMessage("§e/dbctps give <jugador> <cantidad>");
             s.sendMessage("§e/dbctps global <multiplicador> <tiempo>");
             s.sendMessage("§e/dbctps personal <jugador> <multiplicador> <tiempo>");
-            s.sendMessage("§e/dbctps stop | limpiarcola | quitar <jugador>");
+            s.sendMessage("§e/dbctps stop | clearqueue | clear <jugador>");
         }
         return true;
     }
