@@ -54,7 +54,7 @@ tp-message: "&aHas conseguido %number% TPS. (x%multiplicador%)"
 - El mensaje muestra los miles con punto (`2.000`) y el multiplicador con decimal (`x1.0`).
 - Un `config.yml` ya existente no se actualiza solo: añade las líneas nuevas a mano. Reinicia después de editarlo.
 
-Los boosts se guardan en `data.yml`.
+Los boosts se guardan en `data.yml` (se escribe de forma atómica). Al arrancar se deja una copia en `data.yml.bak`; una entrada inválida se omite con un aviso en consola en vez de impedir que el plugin cargue.
 
 ## Placeholders
 
@@ -70,7 +70,7 @@ Los boosts se guardan en `data.yml`.
 
 ## Compilar
 
-GitHub Actions compila el plugin en cada push o pull request, usando `.github/workflows/build.yml`. Ese workflow genera declaraciones mínimas de las APIs de Bukkit y PlaceholderAPI solo para compilar.
+GitHub Actions compila el plugin en cada push o pull request, usando `.github/workflows/main.yml`. Ese workflow genera declaraciones mínimas de las APIs de Bukkit y PlaceholderAPI solo para compilar.
 
 ## Créditos
 
