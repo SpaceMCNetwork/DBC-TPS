@@ -19,10 +19,16 @@ public class Boosts {
 
     /** x1.2 + x1.5 = x1.7: solo se suman las partes extra. */
     public double multiplier(String name) {
+        return multiplierLower(name.toLowerCase(Locale.ROOT));
+    }
+
+    /** Igual que multiplier, pero con el nombre ya en minusculas (evita asignar un String por llamada). */
+    public double multiplierLower(String lowerName) {
         double result = 1;
         if (!globals.isEmpty()) result += globals.getFirst().mult - 1;
-        for (Boost b : personals) {
-            if (b.player.equals(name.toLowerCase(Locale.ROOT))) result += b.mult - 1;
+        for (int i = 0, n = personals.size(); i < n; i++) {
+            Boost b = personals.get(i);
+            if (b.player.equals(lowerName)) result += b.mult - 1;
         }
         return result;
     }
@@ -65,8 +71,13 @@ public class Boosts {
 
     public static String time(long ms) {
         long s = (ms + 999) / 1000;
-        String base = String.format("%02d:%02d", s / 60 % 60, s % 60);
-        return s >= 3600 ? (s / 3600) + ":" + base : base;
+        long min = s / 60 % 60, sec = s % 60;
+        StringBuilder sb = new StringBuilder(8);
+        if (s >= 3600) sb.append(s / 3600).append(':');
+        if (min < 10) sb.append('0');
+        sb.append(min).append(':');
+        if (sec < 10) sb.append('0');
+        return sb.append(sec).toString();
     }
 
     public static String number(double d) {
